@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星尘叠叠城 · 把一座城市，一块一块叠到星空里</title>
+<meta name="description" content="星尘叠叠城：像素风纵向模块化城市建造游戏。26 种像素模块、相邻联动、市民直接来信。打开网页就能玩。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0e22'/%3E%3Crect x='6' y='2' width='4' height='12' fill='%23ffd166'/%3E%3Crect x='2' y='6' width='12' height='4' fill='%23ffd166'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23ff9f43'/%3E%3Crect x='5' y='5' width='6' height='6' fill='%23fff3c4'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: 'FusionPixel'; src: url('assets/font/fusion12-zh.woff2') format('woff2'); font-display: swap; }
+:root {
+  --bg: #060817; --panel: #0d122b; --panel2: #111838; --line: #2a376e; --line2: #4053a0;
+  --ink: #eef3ff; --muted: #9aa8d8; --dim: #6d7bae; --gold: #ffd166; --orange: #ff9f43;
+  --pink: #ff6b8b; --teal: #5cf2dd; --purple: #b98cff; --lime: #c6f78a; --shadow: #040612;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: #060817; color: var(--ink); font-family: 'FusionPixel', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 14px; line-height: 1.75; -webkit-font-smoothing: none; overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse at 18% 8%, rgba(120, 70, 255, .22), transparent 46%),
+    radial-gradient(ellipse at 86% 35%, rgba(255, 95, 160, .12), transparent 42%),
+    radial-gradient(ellipse at 50% 100%, rgba(255, 159, 67, .08), transparent 50%),
+    linear-gradient(180deg, #060817 0%, #0b0c25 45%, #140d30 100%);
+  background-attachment: fixed;
+}
+a { color: var(--teal); text-decoration: none; }
+a:hover { color: #fff; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 2; }
+nav.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 16px; padding-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff3c4; font-size: 18px; letter-spacing: 1px; }
+.brand .mark { width: 30px; height: 30px; background: #0a0f26; border: 2px solid #4053a0; display: grid; place-items: center; box-shadow: 2px 2px 0 var(--shadow); }
+.brand .mark img { width: 24px; height: 24px; image-rendering: pixelated; }
+.navLinks { display: flex; align-items: center; gap: 16px; font-size: 13px; }
+.navLinks a { color: #b9c6ef; }
+.navLinks a:hover { color: var(--teal); }
+.navCta { padding: 7px 12px; background: var(--orange); color: #271306 !important; border: 2px solid #ffe08a; box-shadow: 2px 2px 0 #6b2f16; }
+.navCta:hover { background: #ffb45e; }
+
+.hero { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 36px; align-items: center; padding: 28px 0 54px; }
+.eyebrow { color: var(--teal); letter-spacing: 3px; font-size: 12px; margin-bottom: 10px; }
+h1 {
+  margin: 0; font-size: 58px; line-height: 1.12; font-weight: normal; letter-spacing: 4px; color: #fff3c4;
+  text-shadow: 3px 3px 0 #b92e50, 6px 6px 0 #351c5a, 9px 9px 0 var(--shadow);
+}
+.titleSub { font-size: 12px; letter-spacing: 5px; color: var(--dim); margin-top: 14px; }
+.lead { font-size: 16px; color: #dce5ff; margin: 18px 0 8px; }
+.sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; line-height: 1.8; }
+.ctaRow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 20px 0 14px; }
+.btn {
+  display: inline-block; padding: 12px 20px; font-size: 15px; letter-spacing: 1px; color: #eaf0ff; background: #18214c;
+  border: 3px solid #40529e; box-shadow: 4px 4px 0 var(--shadow); cursor: pointer;
+}
+.btn:hover { background: #222e68; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--shadow); color: #fff; }
+.btn.primary { background: var(--orange); border-color: #ffe08a; color: #2b1504; box-shadow: 4px 4px 0 #6b2f16; }
+.btn.primary:hover { background: #ffb45e; }
+.btn.small { padding: 8px 13px; font-size: 13px; border-width: 2px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fact { font-size: 11px; color: #cfd9fa; padding: 4px 8px; background: #0c1230; border: 2px solid #243168; }
+.fact b { color: var(--gold); font-weight: normal; }
+
+.shotWrap { position: relative; }
+.shot {
+  display: block; position: relative; background: #0a0f26; border: 3px solid #4053a0; padding: 6px;
+  box-shadow: 0 0 0 3px #070a1c, 10px 10px 0 #03050f; transform: rotate(0.6deg);
+}
+.shot img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #1b2550; }
+.shot .ribbon {
+  position: absolute; left: -8px; top: 26px; background: var(--gold); color: #2a1706; font-size: 12px; padding: 5px 10px;
+  border: 2px solid #fff0b8; box-shadow: 3px 3px 0 #03050f;
+}
+.shot .playHint {
+  position: absolute; right: 16px; bottom: 16px; background: rgba(8, 12, 32, .92); border: 2px solid var(--teal);
+  color: var(--teal); padding: 6px 10px; font-size: 12px; box-shadow: 3px 3px 0 #03050f;
+}
+.shotCaption { text-align: right; font-size: 11px; color: var(--dim); margin-top: 14px; }
+
+section { padding: 34px 0; }
+.secHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.secHead h2 { margin: 0; font-size: 28px; font-weight: normal; letter-spacing: 2px; color: #fff3c4; text-shadow: 2px 2px 0 #7c2c50; }
+.secHead p { margin: 0; color: var(--muted); font-size: 13px; max-width: 600px; }
+.secTag { font-size: 11px; color: var(--teal); letter-spacing: 2px; margin-bottom: 4px; }
+
+.featureGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.card {
+  background: linear-gradient(180deg, #111838 0%, #0d122b 100%); border: 2px solid var(--line); padding: 14px 14px 16px;
+  box-shadow: 4px 4px 0 var(--shadow); position: relative;
+}
+.card:hover { border-color: #556dc0; }
+.card .ico { width: 40px; height: 40px; margin-bottom: 10px; background: #0a0f26; border: 2px solid #2b3a75; display: grid; place-items: center; }
+.card .ico img { width: 32px; height: 32px; image-rendering: pixelated; }
+.card h3 { margin: 0 0 6px; font-size: 16px; font-weight: normal; color: #fff; }
+.card p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+.card .num { position: absolute; right: 10px; top: 8px; font-size: 22px; color: rgba(255, 209, 102, .22); }
+
+.reviewGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.review {
+  background: #111838; border: 2px solid #2a376e; border-left: 5px solid var(--pink); padding: 14px;
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.review.praise { border-left-color: var(--teal); }
+.review .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.avatar { width: 32px; height: 32px; flex: 0 0 auto; image-rendering: pixelated; background-repeat: no-repeat; background-size: 192px 128px; background-position: 0 0; border: 2px solid #33437e; background-color: #0a0f26; }
+.review .who { font-size: 13px; color: #fff; }
+.review .who small { display: block; color: var(--dim); font-size: 10px; margin-top: 1px; }
+.stars { margin-left: auto; font-size: 12px; color: var(--gold); letter-spacing: 1px; white-space: nowrap; }
+.review p { margin: 0; font-size: 13px; color: #dde6ff; line-height: 1.8; }
+.review .meta { margin-top: 8px; font-size: 11px; color: var(--dim); }
+.reviewFoot { margin-top: 14px; text-align: center; font-size: 12px; color: var(--muted); }
+
+.modGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.modGroup { background: #0d132d; border: 2px solid var(--line); padding: 12px 14px; box-shadow: 3px 3px 0 var(--shadow); }
+.modGroup h3 { margin: 0 0 8px; font-size: 14px; font-weight: normal; color: var(--gold); letter-spacing: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; padding: 4px 8px; background: #131b42; border: 1px solid #2f3e7c; color: #d3deff; white-space: nowrap; }
+.chip.own { border-color: #5a4a8c; color: #ffd9f2; background: #1e1840; }
+.chip.own::before { content: '✦ '; color: var(--purple); }
+.legend { font-size: 11px; color: var(--dim); margin-top: 10px; }
+
+.playGrid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+.steps { display: flex; flex-direction: column; gap: 10px; }
+.step { display: flex; gap: 12px; align-items: flex-start; background: #0d132d; border: 2px solid var(--line); padding: 11px 13px; }
+.step i { font-style: normal; width: 26px; height: 26px; flex: 0 0 auto; display: grid; place-items: center; background: var(--orange); color: #271306; border: 2px solid var(--gold); font-size: 13px; }
+.step b { display: block; color: #fff; font-weight: normal; font-size: 14px; margin-bottom: 2px; }
+.step span { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.keys { background: #0d132d; border: 2px solid var(--line); padding: 12px 14px; }
+.keys h3 { margin: 0 0 8px; font-size: 14px; font-weight: normal; color: var(--teal); }
+.keyrow { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #223064; font-size: 12px; color: var(--muted); }
+.keyrow:last-child { border-bottom: 0; }
+.keyrow kbd { font-family: inherit; color: #fff3c4; background: #0a0f26; border: 1px solid #5f6fae; padding: 1px 6px; white-space: nowrap; }
+
+.finalCta { text-align: center; padding: 24px 18px 34px; }
+.finalCta .box { background: linear-gradient(180deg, #17173c, #0d112a); border: 3px solid #4053a0; box-shadow: 0 0 0 3px #070a1c, 8px 8px 0 var(--shadow); padding: 28px 18px; }
+.finalCta h2 { margin: 0 0 8px; font-size: 30px; font-weight: normal; color: #fff3c4; letter-spacing: 2px; text-shadow: 3px 3px 0 #7c2c50; }
+.finalCta p { margin: 0 auto 18px; color: var(--muted); font-size: 13px; max-width: 560px; }
+footer { text-align: center; padding: 24px 16px 34px; color: var(--dim); font-size: 11px; line-height: 2; }
+footer a { color: #a9b8e8; text-decoration: underline; }
+
+@media (max-width: 940px) {
+  .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 14px; }
+  h1 { font-size: 42px; }
+  .featureGrid { grid-template-columns: repeat(2, 1fr); }
+  .reviewGrid { grid-template-columns: 1fr; }
+  .modGrid { grid-template-columns: repeat(2, 1fr); }
+  .playGrid { grid-template-columns: 1fr; }
+  .shot { transform: none; }
+  .navLinks a:not(.navCta) { display: none; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 14px; }
+  h1 { font-size: 32px; letter-spacing: 2px; text-shadow: 2px 2px 0 #b92e50, 4px 4px 0 #351c5a, 6px 6px 0 var(--shadow); }
+  .featureGrid, .modGrid { grid-template-columns: 1fr; }
+  .secHead h2 { font-size: 22px; }
+  .btn { width: 100%; text-align: center; }
+  .navCta { width: auto; }
+  .ctaRow .btn { width: 100%; }
+  .brand { font-size: 15px; }
+  .shot .ribbon { display: none; }
+  .shot .playHint { position: static; display: block; text-align: center; margin-top: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="top">
+    <div class="brand">
+      <span class="mark"><img src="assets/sprites/hud_items_star.png" alt=""></span>
+      <span>星尘叠叠城</span>
+    </div>
+    <div class="navLinks">
+      <a href="#reviews">市民来信</a>
+      <a href="#modules">模块</a>
+      <a href="#howto">怎么玩</a>
+      <a class="navCta" href="game.html">开始游戏</a>
+    </div>
+  </nav>
+</div>
+
+<main>
+  <div class="wrap">
+    <section class="hero" style="padding-top:20px">
+      <div>
+        <div class="eyebrow">小行星 · 模块 · 市民来信</div>
+        <h1>星尘叠叠城</h1>
+        <div class="titleSub">STARDUST STACK</div>
+        <p class="lead">把一座城市，一块一块叠到星空里。</p>
+        <p class="sub">参考《The Final Earth 2》的纵向殖民思路，但换成了自己的像素模块和一座会给你发消息的小城。选模块、贴着建筑叠上去、看市民来信补短板，把小行星从一块着陆舱建成灯火通明的星环名城。</p>
+        <div class="ctaRow">
+          <a class="btn primary" href="game.html">开始游戏 · 免费网页版</a>
+          <a class="btn" href="#howto">先看怎么玩</a>
+        </div>
+        <div class="facts">
+          <span class="fact"><b>26</b> 种像素模块</span>
+          <span class="fact"><b>70+</b> 条市民评价</span>
+          <span class="fact">不用安装 · 打开就玩</span>
+          <span class="fact">自动存档</span>
+        </div>
+      </div>
+      <div class="shotWrap">
+        <a class="shot" href="game.html" aria-label="打开星尘叠叠城">
+          <span class="ribbon">26 种像素模块 · 自由叠城</span>
+          <img src="assets/screenshot.png" alt="星尘叠叠城游戏截图：小行星上叠起的像素城市与市民来信面板">
+          <span class="playHint">点这里开始游戏 →</span>
+        </a>
+        <div class="shotCaption">示范城实机画面 · 1920 宽屏下模块会更大</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <div class="featureGrid">
+        <div class="card"><span class="num">01</span><div class="ico"><img src="assets/sprites/hud_items_apple.png" alt=""></div><h3>会运转的小城</h3><p>人口要吃饭、喝水、用电，还要有地方住和工作。食物和水是库存，电力是净产量，人手不够生产就会变慢。</p></div>
+        <div class="card"><span class="num">02</span><div class="ico"><img src="assets/sprites/hud_items_star.png" alt=""></div><h3>相邻就有联动</h3><p>花园、观景台、拉面馆、猫咪咖啡馆挨着住宅加幸福；农场挨着冰矿井一起增产；太阳能和风机做邻居更会发电。</p></div>
+        <div class="card"><span class="num">03</span><div class="ico"><img src="assets/sprites/hud_items_coin.png" alt=""></div><h3>四个时代</h3><p>人口到 12 / 26 / 42 解锁新时代：星火营地 → 霓虹小镇 → 云上都会 → 星环名城，每一步都有新模块和奖励。</p></div>
+        <div class="card"><span class="num">04</span><div class="ico"><img src="assets/sprites/hud_items_star.png" alt=""></div><h3>没有失败</h3><p>不会突然游戏结束。短板拖久了市民会来信、会搬走，但城市永远可以重新补起来。</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap" id="reviews">
+    <section>
+      <div class="secHead">
+        <div><div class="secTag">CITIZEN LETTERS</div><h2>市民会直接给你发评价</h2></div>
+        <p>不是举牌子，也不是大哭脸——他们像发消息一样，把具体的生活问题发进你的「市民来信」。头像是真人小市民，带星级、话题和相关建筑。</p>
+      </div>
+      <div class="reviewGrid">
+        <div class="review">
+          <div class="top"><span class="avatar" style="background-image:url('assets/sprites/citizen_a.png')"></span><div class="who">阿禾<small>来自 居住舱 的住户</small></div><span class="stars">★☆☆☆☆</span></div>
+          <p>“食物太少了，全家没有一个人吃饱。冰箱里只剩下一罐空气，今晚能不能多进点货？”</p>
+          <div class="meta">话题：食物 · 点「去看看」会定位到农场，点「回复 +1」可回应市民</div>
+        </div>
+        <div class="review">
+          <div class="top"><span class="avatar" style="background-image:url('assets/sprites/citizen_b.png')"></span><div class="who">小满<small>来自 居住舱 的住户</small></div><span class="stars">★☆☆☆☆</span></div>
+          <p>“水龙头一滴水都没有了，我的头发已经三天没洗了！冰矿采集井是不是停了？”</p>
+          <div class="meta">话题：饮水 · 食物、水、电、住房、工作、生活都会触发来信</div>
+        </div>
+        <div class="review praise">
+          <div class="top"><span class="avatar" style="background-image:url('assets/sprites/citizen_c.png')"></span><div class="who">星野<small>来自 猫咪咖啡馆 的常客</small></div><span class="stars">★★★★★</span></div>
+          <p>“猫咪咖啡馆的橘猫今天主动蹭了我的手！这五星是给它，也是给市长的。”</p>
+          <div class="meta">话题：表扬 · 问题解决、城市变好时，五星好评会自己找上门</div>
+        </div>
+      </div>
+      <div class="reviewFoot">每封来信都可以「回复 +1」：每个回复 +1 幸福（最多 +6）。还能按 全部 / 未读 / 表扬 筛选，或点「去看看」定位到相关建筑。</div>
+    </section>
+  </div>
+
+  <div class="wrap" id="modules">
+    <section>
+      <div class="secHead">
+        <div><div class="secTag">PIXEL MODULES</div><h2>26 种像素模块，想怎么叠就怎么叠</h2></div>
+        <p>除了城市模拟里常见的居住、农场、采矿、发电之外，还加了不少自己的小模块——带 ✦ 的 15 种是原创模块。</p>
+      </div>
+      <div class="modGrid">
+        <div class="modGroup">
+          <h3>基础生活 · 资源</h3>
+          <div class="chips">
+            <span class="chip">着陆舱</span><span class="chip">居住舱</span><span class="chip">水培农场</span><span class="chip">冰矿采集井</span><span class="chip">回收站</span><span class="chip">蘑菇农场</span><span class="chip">面包房</span><span class="chip">云端温室</span>
+          </div>
+        </div>
+        <div class="modGroup">
+          <h3>能源 · 支撑</h3>
+          <div class="chips">
+            <span class="chip">太阳能阵列</span><span class="chip">风力涡轮</span><span class="chip">储能舱</span><span class="chip">聚变电站</span><span class="chip">医疗站</span><span class="chip">图书馆</span><span class="chip">星尘学堂</span>
+          </div>
+        </div>
+        <div class="modGroup">
+          <h3>自己加的 · 生活与奇观 ✦</h3>
+          <div class="chips">
+            <span class="chip own">拉面馆</span><span class="chip own">空中花园</span><span class="chip own">猫咪咖啡馆</span><span class="chip own">观景台</span><span class="chip own">唱片店</span><span class="chip own">快递站</span><span class="chip own">温泉汤屋</span><span class="chip own">屋顶泳池</span><span class="chip own">天文台</span><span class="chip own">夜市</span><span class="chip own">星环塔</span>
+          </div>
+          <div class="legend">每个模块都是 16×16 像素手绘，32 / 48 / 64px 三档整数放大；夜晚有蒸汽、孢子、星晶和星环塔的脉冲光环。</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap" id="howto">
+    <section>
+      <div class="secHead">
+        <div><div class="secTag">HOW TO PLAY</div><h2>三步上手，一局 15 分钟</h2></div>
+        <p>目标是人口 60、幸福度 ≥ 70%，点亮「星环名城」。没有时间限制，之后可以继续沙盒叠城。</p>
+      </div>
+      <div class="playGrid">
+        <div class="steps">
+          <div class="step"><i>1</i><div><b>选模块，贴着已有建筑放</b><span>点左边建造栏的模块，再点中央网格里亮起来的空位。新模块必须上下左右贴着已有模块。</span></div></div>
+          <div class="step"><i>2</i><div><b>看市民来信，补最急的短板</b><span>食物、饮水、电力、住房、工作、生活——哪一项出问题，市民会直接给你发消息。点「回复 +1」还能加幸福。</span></div></div>
+          <div class="step"><i>3</i><div><b>升时代，叠出星环名城</b><span>人口到 12 / 26 / 42 解锁新时代模块；人口 60 且幸福 ≥ 70% 就通关。</span></div></div>
+          <div class="step"><i>✦</i><div><b>试试相邻联动</b><span>花园、观景台、拉面馆、猫咪咖啡馆挨着住宅加幸福；农场挨着冰矿井一起增产；太阳能挨着风机各自 +15% 发电；储能舱给相邻模块省 25% 电。</span></div></div>
+        </div>
+        <div class="keys">
+          <h3>操作方式</h3>
+          <div class="keyrow"><span>选择 / 放下模块</span><span><kbd>鼠标左键</kbd> 或 <kbd>触屏点击</kbd></span></div>
+          <div class="keyrow"><span>取消当前工具 / 选中</span><span><kbd>右键</kbd> 或 <kbd>Esc</kbd></span></div>
+          <div class="keyrow"><span>快速建造（前 9 个模块）</span><span><kbd>1</kbd> – <kbd>9</kbd></span></div>
+          <div class="keyrow"><span>拆除模式 / 直接拆除</span><span><kbd>X</kbd> 或 <kbd>Shift</kbd> + 点击</span></div>
+          <div class="keyrow"><span>暂停 / 切换速度</span><span><kbd>空格</kbd> / <kbd>P</kbd></span></div>
+          <div class="keyrow"><span>开关建造 / 来信面板（窄屏）</span><span><kbd>B</kbd> / <kbd>R</kbd></span></div>
+          <div class="keyrow"><span>手机与平板</span><span>点底部「建造模块」「市民来信」打开抽屉</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="finalCta">
+      <div class="box">
+        <div class="eyebrow">READY, MAYOR?</div>
+        <h2>把第一块着陆舱叠上去吧</h2>
+        <p>免费、无广告、不用登录。第一次打开会看到一座已经运转起来的小示范城，也可以点「开始建造」从一块着陆舱开始。</p>
+        <div class="ctaRow" style="justify-content:center">
+          <a class="btn primary" href="game.html">开始叠城 →</a>
+          <a class="btn" href="星尘叠叠城.html" download>下载单文件离线版</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div>星尘叠叠城 · Stardust Stack · 灵感来自 Florian van Strien 的 The Final Earth 2，玩法、代码与像素模块均为原创</div>
+  <div>纯 HTML5 + Canvas · 无外部依赖 · 字体 Fusion Pixel（SIL OFL）· 音效与音乐由 GameForge 离线生成</div>
+</footer>
+
+</body>
+</html>
